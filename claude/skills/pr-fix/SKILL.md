@@ -115,7 +115,8 @@ decision, reply `Question:` with the trade-off instead of improvising.
   add an option to a component so the PR's view can use it), keeping existing callers unchanged.
 - Apply a `suggestion` block as-is unless it is wrong or doesn't fit the surrounding code.
 - When the comment lists several locations, fix all of them.
-- Add or update tests when the comment is about missing tests, and whenever the fix changes behavior.
+- Add or update tests when the comment is about missing tests, and whenever the fix changes behavior. A test that
+  guards a fix must fail without it: revert the fix once, run the test, see it fail, then restore the fix.
 - Never edit a migration that may have run in a shared environment; add a new one. Never hand-edit generated files;
   regenerate them with the project's command.
 
@@ -132,6 +133,8 @@ instead of fixing it.
   name (`feature/18-desc` → `#18: ...`). Describe what was addressed, e.g.
   `#18: Address review round 2 (scope tasting lookup, index on tastings.card_id)`.
 - `git push` (no force). Note the short SHA.
+- A fix that changes a fact the PR body states (a file, value, count, chosen asset, "Checked in the app" result):
+  update the body in the same round (`gh pr edit <n> --body-file <tmp>`).
 
 No code change this round (all `Won't fix:` / `Question:`) → skip commit and push.
 
