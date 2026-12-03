@@ -12,6 +12,7 @@
 //     stop_on_paths: ["docs/adrs/**"]   # a diff touching these stops (ADRs, Decision Log)
 //     stop_on_wont_fix: true            # a `Won't fix:` answer on a blocking / should-fix thread stops
 //
+// A PR body carrying `<!-- design-check: fail -->` (implement-issue's design loop hit its cap) always stops.
 // No `auto_merge` key: auto-merge is off, the verdict is always "stop".
 // --sync (a sync PR merging the default branch into the epic): the path check is skipped, the code is already on
 // the default branch.
@@ -154,6 +155,10 @@ runMain(() => {
   if (view.reviewDecision === 'REVIEW_REQUIRED') reasons.push('branch protection requires an approving review');
   if (args.issue && !new RegExp(`\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s+#${args.issue}\\b`, 'i').test(view.body)) {
     reasons.push(`PR body lacks \`Closes #${args.issue}\``);
+  }
+  // Risk flag: implement-issue's design loop ended with blocking findings left (unattended mode).
+  if (/<!--\s*design-check:\s*fail\s*-->/.test(view.body ?? '')) {
+    reasons.push('risk flag: design check ended with blocking findings (PR body, Design check section)');
   }
 
   // Review loop outcome

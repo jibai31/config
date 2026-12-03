@@ -107,7 +107,8 @@ node <this_dir>/scripts/merge_gate.mjs <pr> --base <epic branch> --issue <n>
 ```
 
 (Sync PR: `--sync` instead of `--issue <n>`.) Run it unpiped; read the exit code and the JSON (`verdict`, `reasons`,
-`notes`, `review_rounds`, `head_sha`). The gate stops on any human input it finds: an unresolved human thread or
+`notes`, `review_rounds`, `head_sha`). A PR body with `<!-- design-check: fail -->` (the design loop left blocking
+findings) is a risk flag: a human compares the screens. The gate stops on any human input it finds: an unresolved human thread or
 reply, a PR conversation comment or a review body without an agent marker. Comments and review bodies can't be
 resolved: a human clears them by posting a PR comment starting with `/auto-merge ok` (it clears everything before
 it), then re-runs. Never post that comment yourself.
