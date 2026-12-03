@@ -158,6 +158,40 @@ and say so in the PR.
 A failure here is a bug like a failing test: fix it before shipping. If the app can't be run (no simulator, build
 failure you can't fix), say so in the PR and the report rather than claiming it was checked.
 
+### Design loop
+
+Runs when the in-app check above runs (a visible change), the `docs/review.md` front matter has a `design_check` key,
+and the issue body holds a mock-up (an embedded image) or links a reference image (the key's `references` glob); the
+`design-check` skill falls back on the reference images matching the screen only when the issue holds neither an
+embedded mock-up nor a link. No reference at all: skip, and say so in the PR. `<design_check_dir>` is the
+`design-check` skill directory, a sibling of this one.
+
+For round `k` = 1 to the key's `max_rounds` (default 3):
+
+1. **Screenshots**: on the key's `platform` (default `ios`), every changed screen in light and dark mode, in the state
+   the mock-up shows (same category, collected or not…): navigate there in the simulator. Save them as
+   `<scratchpad>/design/round-<k>/<screen>-<light|dark>[-<state>].png`.
+2. **Check, in a fresh subagent** (Agent tool, `general-purpose`, model `opus`): "Read `<design_check_dir>/SKILL.md`
+   and follow it. Issue #<n>. Screenshots: `<folder>`. Round <k>." and, from round 2, "Previous report:
+   `<scratchpad>/design/round-<k-1>/design-check.md`". Nothing else: not your view of what is right or wrong.
+3. Read its `STATUS:` line:
+   - `no-reference` → leave the loop; say so in the PR.
+   - `pass` → leave the loop. Minor findings go in the PR as notes, unfixed.
+   - `fail` → fix every blocking finding, re-run the `verify` commands, next round. A finding that contradicts the
+     issue text, an Accepted ADR or a design page: don't fix it; list it in the PR as disputed, with the reason.
+     Minor findings: not fixed, PR notes.
+   - No status line → retry once, then treat it as `fail` with "design check could not run".
+4. **Stop early** when a round brings back a finding an earlier round reported fixed, or reports one `worse`: the
+   fixes oscillate; handle it as the cap below.
+
+Cap reached (or oscillation) with blocking findings left: ask the user (`AskUserQuestion`) with the remaining
+findings — ship with the gaps listed, keep going (more rounds), or stop. Unattended: see the last section.
+
+If the loop changed code, walk the in-app check again on the other platforms `run_app` covers.
+
+The PR's **Design check** section: references used (embedded mock-up or repository files), rounds run, the final
+status, the blocking findings left and the disputed ones, the minor notes, and the last round's screenshot paths.
+
 ## 7. Ship
 
 1. **Commit** with the project format (`commit` in the `docs/review.md` front matter, else `CLAUDE.md`), a short
@@ -168,7 +202,8 @@ failure you can't fix), say so in the PR and the report rather than claiming it 
    workflow relies on it), a summary (what and why, criteria → tests), a **Follows** line listing the governing
    ADRs (linked) and rule files, each checklist box ticked only if true with
    a reason for any n/a, an **Out of scope** line for what you deliberately left out, and a **Checked in the app**
-   section (platforms, flows walked, result, or why it was skipped). `gh` can't upload images: list the screenshot
+   section (platforms, flows walked, result, or why it was skipped), and a **Design check** section when the design
+   loop ran or was skipped for lack of a reference (step 6). `gh` can't upload images: list the screenshot
    paths in your report so the user can drag them into the PR. End with the PR attribution line.
 
 Never push to the default branch or the epic branch directly, never force-push, never merge: a human merges every PR
@@ -181,6 +216,7 @@ Don't review your own PR in this context: the reviewer must start fresh. Report:
 - Issue, branch, base, PR link
 - Criteria → tests, verify results (actual counts)
 - In-app check: platforms, result, screenshot paths (or why skipped)
+- Design check: rounds, final status, blocking findings left (or why skipped)
 - Decisions made, anything left out of scope, risks, epic branch drift
 - Next step: run `pr-loop` on the PR (stay on this branch). When it reports ready, a human reviews and merges it with
   **squash and merge** (the loop's commits stay on the PR, under `refs/pull/<n>/head`, for retros and evals). On an
@@ -203,6 +239,9 @@ When `implement-feature` launches you as a subagent, it says "unattended mode". 
   don't branch: report `STATUS: sync-needed` with the commit count and the overlapping files. The orchestrator syncs
   and launches you again with "**Post-sync launch**" in the prompt; then go on even if some drift remains (mention
   it in the PR).
+- **Design loop cap** (or oscillation) with blocking findings left: don't ask. Open the PR anyway, with the
+  remaining findings in its Design check section and the line `<!-- design-check: fail -->` at the end of the body:
+  the merge gate then stops for a human. Report it among the risks.
 - Success → `STATUS: pr-opened #<pr>`, with the checkout clean and on the PR's branch. A failure you can't fix
   (red verify, app can't build) → `STATUS: error` with the reason; never open a PR on a red branch.
 - Your report starts with that status line; keep the rest to what step 8 lists, at most 10 lines.
