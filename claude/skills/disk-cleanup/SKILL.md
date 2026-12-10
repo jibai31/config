@@ -38,7 +38,8 @@ Drill into anything that grew. Compare with the hotspots below and classify each
 - `du` counts APFS clones in full: Chrome's 52 clones showed 77 GB but freed ~3 GB.
 - A Time Machine local snapshot keeps deleted files' space until macOS drops it (~24 h, or under pressure);
   `tmutil deletelocalsnapshots <date>` frees it now. Mention it, let the user decide.
-- Docker's VM disk keeps pruned space until Docker Desktop restarts.
+- Docker's VM disk may keep pruned space: with Docker Desktop, until it restarts;
+  OrbStack and Colima give it back on their own. `docker context show` tells which engine is active.
 
 ## 2. Hotspots
 
@@ -49,6 +50,7 @@ Drill into anything that grew. Compare with the hotspots below and classify each
 | 3 | Rails test Active Storage | `<app>/tmp/storage` when `config/storage.yml`'s `test:` service roots there (passport-terroir backend) | safe if no `rspec` running | Delete its contents. Specs never purge uploads, so it grows by GBs. |
 | 4 | Rails tmp caches | `<app>/tmp/cache`, `<app>/log` | safe | `bin/rails tmp:clear log:clear` in the app dir. |
 | 5 | Docker | build cache, unused images | safe | `docker builder prune -a -f`, `docker image prune -a -f`. Not volumes. |
+| 5b | Docker Desktop itself | `/Applications/Docker.app`, `~/Library/Containers/com.docker.docker` (several GB) | check first | A local Docker engine is still needed for Kamal deploys (passport-terroir). Suggest switching to OrbStack (`brew install --cask orbstack`, then a `kamal deploy` to check) before uninstalling Docker Desktop; never remove it with no replacement. |
 | 6 | Dev caches | `~/.npm`, `~/Library/Caches/{Yarn,CocoaPods,Homebrew}`, `~/.cache/*` | safe | `npm cache clean --force`, `yarn cache clean`, `pod cache clean --all`, `brew cleanup -s`, delete `~/.cache/<tool>`. |
 | 7 | Build outputs | `~/Library/Developer/Xcode/DerivedData`, `~/.gradle/caches`, Expo `mobile/{ios,android}` (gitignored) | rebuild cost | Next native build is slow (prebuild: `npx expo prebuild`). |
 | 8 | App caches | `~/Library/Caches/{com.spotify.client,Google/Chrome,Firefox,…}` | safe if the app is closed | Delete the folder; offline downloads live elsewhere. |
