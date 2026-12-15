@@ -33,7 +33,24 @@ Paths: `<skills>` = the parent directory of this skill; `<this_dir>` = this skil
 
 Launch subagents with the Agent tool, setting `model` and `effort` explicitly.
 
-## 0. Prerequisites
+## 0. Fresh conversation
+
+Run this check first, before any command. The orchestrator re-reads the whole conversation on every call, so planning
+history it doesn't need (a grilling, a spec, ADR drafts, a slicing plan) makes each call of a long run cost more.
+Everything this skill needs is on GitHub.
+
+If this conversation already ran `grill-me`, `prepare-feature` or `split-feature` (a call of one of them, their output,
+or a mention of them in a summary of earlier context or a list of skills invoked earlier), ask with
+`AskUserQuestion`, unless the user already chose to continue here in this conversation:
+
+- **New conversation (Recommended)**: stop now, change nothing, and tell the user to start a new conversation and run
+  the command below in it. Give the command in its own code block (with the same arguments, `--max` included):
+  `implement-feature <epic>`.
+- **Continue here**: go on to step 0b.
+
+Otherwise go on.
+
+## 0b. Prerequisites
 
 - The checkout is clean (`git status --porcelain` empty). If not, stop and say so.
 - The epic: `gh issue view <epic> --json number,title,state,body,subIssues`. Open, with sub-issues; else stop (no

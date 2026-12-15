@@ -11,8 +11,8 @@ approves every change to rules, ADRs and CLAUDE.md, and the epic PR is merged by
 
 Two modes:
 
-- **Close** (default): steps 1–6, ending with the epic PR into `<default>`.
-- **After merge** (`--merged`, once a human merged the epic PR): step 7 only.
+- **Close** (default): steps 0–6, ending with the epic PR into `<default>`.
+- **After merge** (`--merged`, once a human merged the epic PR): steps 0 and 7.
 
 `<default>` = the default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
 
@@ -22,6 +22,23 @@ Two modes:
 
 This is the only place the review retro runs inside the epic workflow (`pr-loop` doesn't): step 4 runs it once over
 every PR merged into the epic branch.
+
+## 0. Fresh conversation
+
+Run this check first, in both modes, before any command. Every call re-reads the whole conversation, and a run of
+`implement-feature` leaves a long one (each sub-issue's orchestration, review and merge steps) that this skill doesn't
+need: it reads the epic, the PRs and the retro data from GitHub.
+
+If this conversation already ran `implement-feature` (a call of it, its output, or a mention of it in a summary of
+earlier context or a list of skills invoked earlier), ask with `AskUserQuestion`, unless the user already chose to
+continue here in this conversation:
+
+- **New conversation (Recommended)**: stop now, change nothing, and tell the user to start a new conversation and run
+  the command below in it. Give the command in its own code block, with the same arguments: `close-feature <epic>`
+  (or `close-feature <epic> --merged`).
+- **Continue here**: go on.
+
+Otherwise go on.
 
 ## 1. Everything merged?
 
