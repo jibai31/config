@@ -46,7 +46,7 @@ or a mention of them in a summary of earlier context or a list of skills invoked
 - **New conversation (Recommended)**: stop now, change nothing, and tell the user to start a new conversation and run
   the command below in it. Give the command in its own code block (with the same arguments, `--max` included):
   `implement-feature <epic>`.
-- **Continue here**: go on to step 1.
+- **Continue here**: go on to step 0b.
 
 Otherwise go on.
 
