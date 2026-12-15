@@ -1,6 +1,6 @@
 ---
 name: close-feature
-description: Close an epic whose sub-issues are all merged into the epic branch — check the epic's acceptance criteria end to end, check its ADRs still match the code, promote lasting lessons from the sub-PRs into the project's rules and CLAUDE.md, turn recurring review findings into lint rules, then open the epic PR into the default branch. With --merged, after a human merged the epic PR, mark its ADRs as shipped, tick the roadmap and clean up branches. This is where knowledge from many sub-PRs gets consolidated. Use whenever the user asks to close, finish, wrap up or ship an epic / feature, "all sub-issues of #42 are merged, what now", or "the epic PR is merged, clean up". Do NOT use it on a single sub-issue PR (pr-loop) or before the epic is fully implemented.
+description: Close an epic whose sub-issues are all merged into the epic branch — check the epic's acceptance criteria end to end, check its ADRs still match the code, promote lasting lessons from the sub-PRs into the project's rules and CLAUDE.md, turn recurring review findings into lint rules, then open the epic PR into the default branch. With --merged, after a human merged the epic PR, mark its ADRs as shipped, tick the roadmap and clean up branches and obsolete worktrees. This is where knowledge from many sub-PRs gets consolidated. Use whenever the user asks to close, finish, wrap up or ship an epic / feature, "all sub-issues of #42 are merged, what now", or "the epic PR is merged, clean up". Do NOT use it on a single sub-issue PR (pr-loop) or before the epic is fully implemented.
 ---
 
 # Close Feature
@@ -152,13 +152,24 @@ On the user's yes:
    - Update the ADR index and the architecture overview if they show statuses.
    - Run the `verify` commands for the files touched, commit (`#<epic>: Mark shipped — ADRs, roadmap`), push, and
      open a PR into `<default>` with `Refs #<epic>` (the epic is already closed). A human merges.
-3. **Clean up**, on the user's yes after showing the list:
+3. **Clean up**, on the user's yes after showing the list (branches and worktrees together, each with why it goes or
+   stays):
    - Remote branches whose PRs are merged: the epic branch and every branch merged into it (sub-issues, ADR PR,
      sync PRs) (`git push origin --delete <branch>`; skip the ones already deleted).
+   - Worktrees, before the local branches (`git branch -D` refuses a branch checked out in a worktree). From
+     `git worktree list --porcelain`, never the main checkout nor the worktree this session runs in:
+     - this epic's: any worktree on the epic branch or a branch merged into it;
+     - older ones that look obsolete: on a branch whose PR is merged or closed
+       (`gh pr list --head <branch> --state all`), on a branch gone from the remote, or detached / `prunable`.
+     Remove one only if it is clean (`git -C <path> status --porcelain` empty, untracked files included) and has no
+     commit missing from its PR's head or the remote (`git -C <path> log @{u}..` empty, or `HEAD` equals the PR's
+     `headRefOid`): `git worktree remove <path>` (never `--force`), then `git worktree prune`. Anything else (dirty,
+     unpushed commits, open PR, unknown branch): list it as kept, with the reason. Name the Claude sessions whose
+     folder was a removed worktree, so the user can archive them.
    - Local branches, from an up-to-date `<default>` (`git switch <default> && git pull --ff-only`). The rebase gave the
      commits new SHAs on `<default>`, so `git branch -d` refuses them: for each branch, confirm with
      `gh pr list --head <branch> --state merged` that its PR is merged, and that it has no commit newer than its
      PR's head (`git rev-parse <branch>` equals the PR's `headRefOid`); only then `git branch -D`. Anything else:
      report it, don't delete.
 4. **Report**: ADRs relabeled (with the evidence on `<default>`), roadmap items ticked, docs PR link, branches
-   removed or kept.
+   and worktrees removed or kept (with why).

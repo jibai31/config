@@ -28,6 +28,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   AGENT_MARKERS,
+  NAMED_AGENT_MARKER,
   COMMENT_MARKER,
   FIX_MARKER,
   REVIEW_MARKER,
@@ -112,7 +113,10 @@ const MARKERS = [...AGENT_MARKERS, AUTO_MERGE_MARKER];
 const OK_COMMAND = /^\s*\/auto-merge ok\b/i;
 
 const isBot = (login, type) => type === 'Bot' || /\[bot\]$/.test(login ?? '');
-const isAgent = (body) => MARKERS.some((m) => body.includes(m)) || new RegExp(`<!--\\s*${REVIEW_MARKER}\\b`).test(body);
+const isAgent = (body) =>
+  MARKERS.some((m) => body.includes(m)) ||
+  NAMED_AGENT_MARKER.test(body) ||
+  new RegExp(`<!--\\s*${REVIEW_MARKER}\\b`).test(body);
 const isHuman = (body, login, type) => !isBot(login, type) && !isAgent(body ?? '');
 
 // `gh pr checks` exits non-zero when checks fail or are pending (stdout still holds the JSON), and when there are

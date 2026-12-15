@@ -7,6 +7,7 @@
 
 import {
   AGENT_MARKERS,
+  NAMED_AGENT_MARKER,
   COMMENT_MARKER,
   FIX_MARKER,
   fetchPullRequest,
@@ -18,7 +19,7 @@ import {
   severityOf,
 } from '../../pr-review/scripts/github.mjs';
 
-const isAgent = (body) => AGENT_MARKERS.some((m) => body.includes(m));
+const isAgent = (body) => AGENT_MARKERS.some((m) => body.includes(m)) || NAMED_AGENT_MARKER.test(body);
 const strip = (body) => AGENT_MARKERS.reduce((b, m) => b.replace(m, ''), body).trim();
 const category = (body) => body.match(/\*\*\[[^\]]+\] · ([a-z0-9/-]+)\*\*/)?.[1] ?? null;
 const title = (body) => strip(body).split('\n')[0].replace(/^\*\*\[[^\]]+\] · [a-z/-]+\*\* — /, '');

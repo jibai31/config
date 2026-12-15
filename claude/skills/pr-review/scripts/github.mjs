@@ -9,6 +9,8 @@ export const COMMENT_MARKER = '<!-- ai-review-comment -->';
 export const FIX_MARKER = '<!-- ai-fix -->';
 export const REPLY_MARKER = '<!-- ai-review-reply -->';
 export const AGENT_MARKERS = [COMMENT_MARKER, FIX_MARKER, REPLY_MARKER];
+// A project skill's own report comment, posted under the user's account: `<!-- agent: <skill name> -->`.
+export const NAMED_AGENT_MARKER = /<!--\s*agent:\s*[\w-]+\s*-->/;
 export const SEVERITIES = ['blocking', 'should-fix', 'nit'];
 export const SCOPES = ['local', 'cross-cutting'];
 export const DEFAULT_MAX_ROUNDS = 3;
