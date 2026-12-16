@@ -29,8 +29,14 @@ Stop and say why if:
 
 - The issue is closed.
 - It has sub-issues, or is clearly an epic: point to `prepare-feature`.
-- It is a sub-issue (`parent` set): its spec comes from the epic. Point to the route `grill-me` → `prepare-feature`
-  on the epic → `split-feature` re-plan.
+- It has a `parent`. Classify it the way `implement-issue` does:
+  - Its body names an epic branch (``Part of #<parent> · epic branch `…` ``, written by `split-feature`) → sub-issue
+    of an epic. Its spec comes from the epic: point to the route `grill-me` → `prepare-feature` on the epic →
+    `split-feature` re-plan.
+  - No branch named, but `git ls-remote --heads origin "feature/<parent>-*"` finds one → ambiguous (it may be a
+    standalone branch the parent was started on): ask the user which it is before going on.
+  - Neither → the parent is a tracking issue (an umbrella whose sub-issues ship to the default branch one at a
+    time): don't stop, the issue is standalone. Read the parent body for context only.
 
 Find the decisions, in this order:
 
