@@ -22,6 +22,11 @@ say so rather than fill the gap yourself. On a sub-issue, the route back is: `gr
 on the epic (amend its body, and its ADRs if needed) → `split-feature` in re-plan mode (amend or add sub-issues) →
 `implement-issue` again.
 
+**Epic or tracking parent.** A sub-issue belongs to an epic only when its parent has an epic branch: named in the
+sub-issue body ("epic branch `…`"), else `git ls-remote --heads origin "feature/<parent>-*"`. A parent with no such
+branch is a **tracking issue** (an umbrella listing work that ships to the default branch one issue at a time): the
+sub-issue is a standalone issue, and everything below that says "sub-issue" or "epic" doesn't apply to it.
+
 Project-specific commands come from the `docs/review.md` front matter (`verify`, `generate`, `run_app`); a key that
 is missing means the project has no such step.
 
@@ -56,9 +61,8 @@ Stop and say why if:
 
 Work in the user's checkout. It must be clean (`git status --porcelain` empty); if not, stop and ask.
 
-- **Base**: the issue's `parent` is an epic → its branch, named in the sub-issue body ("epic branch `…`"; else
-  `git ls-remote --heads origin "feature/<epic>-*"`). If it doesn't exist, stop: `prepare-feature` creates it.
-  No parent → `<default>`, the default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
+- **Base**: the issue's `parent` is an epic (it has an epic branch, see above) → that branch. No parent, or a
+  tracking parent → `<default>`, the default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
 - **Name**: per the project's git workflow (`CLAUDE.md`); if it says nothing, `bugfix/<n>-<slug>` for a `bug`
   label, else `feature/<n>-<slug>`. Slug: 2–5 kebab-case words from the title.
 
