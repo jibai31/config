@@ -45,7 +45,8 @@ Stop and say why if:
   first. A PR for this same issue (resumed work) is the exception.
 - It has sub-issues: it is an epic. Point to its ready sub-issues, or to `split-feature` if it has none.
 - A "blocked by" issue is still open. Name it, and the ready ones if this is a sub-issue.
-- There are no testable acceptance criteria, or an open question changes what to build. Suggest the route above.
+- There are no testable acceptance criteria, or an open question changes what to build. Suggest the route above;
+  for a standalone issue: `grill-me` on the gap → `prepare-issue <n>` → `implement-issue` again.
 - A standalone issue has a comment starting with `## Decision summary` that the body doesn't reflect: the body has
   no `Spec reconciled with the [decision summary](…)` line, or it links an older summary comment than the latest
   one. The body is out of date with the decisions: point to `prepare-issue <n>`. Read the comments for this check

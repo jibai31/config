@@ -47,5 +47,6 @@ keep grilling.
 
 When the input was a GitHub issue, also post the summary as a comment on it, so a later session can pick it up:
 `gh issue comment <n> --body-file <file>`. Keep the `## Decision summary — <topic>` heading first: `prepare-feature`
-finds the latest comment by it. A later grilling on the same issue posts a new summary that restates every decision
+and `prepare-issue` find the latest comment by it, and `implement-issue` checks by it that a standalone issue's body
+is up to date. A later grilling on the same issue posts a new summary that restates every decision
 still in force, not only the new ones.
