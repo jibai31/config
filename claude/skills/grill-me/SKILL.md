@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree with a few concrete options per question, and end with a numbered decision summary (posted as a comment when the input is a GitHub issue). Use when the user wants to stress-test a plan, get grilled on their design, refine a need or an idea, or mentions "grill me". Generic: works on any plan, in any project. Do NOT use it to write an epic issue body or draft/accept ADRs (prepare-feature does that from the decision summary).
+description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree with a few concrete options per question, and end with a numbered decision summary (posted as a comment when the input is a GitHub issue). Use when the user wants to stress-test a plan, get grilled on their design, refine a need or an idea, or mentions "grill me". Generic: works on any plan, in any project. Do NOT use it to write an issue body or draft/accept ADRs (prepare-feature for an epic, prepare-issue for a standalone issue, do that from the decision summary).
 ---
 
 # Instructions
@@ -26,8 +26,8 @@ Ask with `AskUserQuestion`, never as open prose questions:
 
 ## Decision summary
 
-When no open question is left that would change the plan, end with a summary, so a later step (e.g.
-`prepare-feature` for an epic) can write it up without re-asking:
+When no open question is left that would change the plan, end with a summary, so a later step
+(`prepare-feature` for an epic, `prepare-issue` for a standalone issue) can write it up without re-asking:
 
 ```markdown
 ## Decision summary — <topic>
@@ -47,5 +47,6 @@ keep grilling.
 
 When the input was a GitHub issue, also post the summary as a comment on it, so a later session can pick it up:
 `gh issue comment <n> --body-file <file>`. Keep the `## Decision summary — <topic>` heading first: `prepare-feature`
-finds the latest comment by it. A later grilling on the same issue posts a new summary that restates every decision
+and `prepare-issue` find the latest comment by it, and `implement-issue` checks by it that a standalone issue's body
+is up to date. A later grilling on the same issue posts a new summary that restates every decision
 still in force, not only the new ones.

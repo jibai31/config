@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: Implement a GitHub issue end to end — check it is ready (open, spec'd, every "blocked by" closed), branch from the right base (the epic branch for a sub-issue, the default branch otherwise; sub-issues one at a time), read the ADRs, areas and coding rules it touches, write the tests for its acceptance criteria, implement, run the project's verify commands and check visible changes in the running app, commit, push and open the PR with `Closes #n`. Stops at the PR and hands over to pr-loop. Use whenever the user asks to implement, build, do, work on, pick up or "fix issue 42", or to take the next ready sub-issue of an epic. Do NOT use it to slice an epic (split-feature), to refine a need (grill-me) or write a spec (prepare-feature), to review or fix review comments (pr-review / pr-fix), or for a Sentry error (fix-sentry-issue).
+description: Implement a GitHub issue end to end — check it is ready (open, spec'd, every "blocked by" closed), branch from the right base (the epic branch for a sub-issue, the default branch otherwise; sub-issues one at a time), read the ADRs, areas and coding rules it touches, write the tests for its acceptance criteria, implement, run the project's verify commands and check visible changes in the running app, commit, push and open the PR with `Closes #n`. Stops at the PR and hands over to pr-loop. Use whenever the user asks to implement, build, do, work on, pick up or "fix issue 42", or to take the next ready sub-issue of an epic. Do NOT use it to slice an epic (split-feature), to refine a need (grill-me) or write a spec (prepare-feature for an epic, prepare-issue for a standalone issue), to review or fix review comments (pr-review / pr-fix), or for a Sentry error (fix-sentry-issue).
 ---
 
 # Implement Issue
@@ -10,7 +10,8 @@ an open PR that closes the issue, ready for `pr-loop`.
 
 Pipeline this skill sits in: `grill-me` → `prepare-feature` → `split-feature` → **implement-issue** (per
 sub-issue, one at a time) → `pr-loop` → merge into the epic branch → next sub-issue → … → `close-feature`. A
-standalone issue (no epic) goes straight to the default branch. `implement-feature` chains these steps over a whole
+standalone issue (no epic) goes `grill-me` → `prepare-issue` → **implement-issue** → `pr-loop`, straight to the
+default branch. `implement-feature` chains these steps over a whole
 epic and launches this skill in **unattended mode** (see the last section).
 
 Sub-issues of an epic are implemented **sequentially**, in the user's own checkout: the next one starts only once the
@@ -27,7 +28,7 @@ is missing means the project has no such step.
 ## 1. Check the issue
 
 ```bash
-gh issue view <n> --json number,title,body,state,labels,parent,subIssues
+gh issue view <n> --json number,title,body,state,labels,parent,subIssues,comments
 gh api "repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by" --jq '.[] | {number, state, title}'
 ```
 
@@ -44,7 +45,12 @@ Stop and say why if:
   first. A PR for this same issue (resumed work) is the exception.
 - It has sub-issues: it is an epic. Point to its ready sub-issues, or to `split-feature` if it has none.
 - A "blocked by" issue is still open. Name it, and the ready ones if this is a sub-issue.
-- There are no testable acceptance criteria, or an open question changes what to build. Suggest the route above.
+- There are no testable acceptance criteria, or an open question changes what to build. Suggest the route above;
+  for a standalone issue: `grill-me` on the gap → `prepare-issue <n>` → `implement-issue` again.
+- A standalone issue has a comment starting with `## Decision summary` that the body doesn't reflect: the body has
+  no `Spec reconciled with the [decision summary](…)` line, or it links an older summary comment than the latest
+  one. The body is out of date with the decisions: point to `prepare-issue <n>`. Read the comments for this check
+  only; the body stays the spec.
 
 ## 2. Branch
 
