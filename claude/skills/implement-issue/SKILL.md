@@ -22,10 +22,16 @@ say so rather than fill the gap yourself. On a sub-issue, the route back is: `gr
 on the epic (amend its body, and its ADRs if needed) → `split-feature` in re-plan mode (amend or add sub-issues) →
 `implement-issue` again.
 
-**Epic or tracking parent.** A sub-issue belongs to an epic only when its parent has an epic branch: named in the
-sub-issue body ("epic branch `…`"), else `git ls-remote --heads origin "feature/<parent>-*"`. A parent with no such
-branch is a **tracking issue** (an umbrella listing work that ships to the default branch one issue at a time): the
-sub-issue is a standalone issue, and everything below that says "sub-issue" or "epic" doesn't apply to it.
+**Epic or tracking parent.** An issue with a `parent` belongs to an epic only when its parent has an epic branch:
+
+- Its body names one (``Part of #<parent> · epic branch `…` ``, written by `split-feature`) → **epic sub-issue**. The
+  branch must exist on origin (`git ls-remote --heads origin <branch>`); if it doesn't, stop: `prepare-feature`
+  creates it.
+- No branch named, but `git ls-remote --heads origin "feature/<parent>-*"` finds one → ambiguous: it may be a
+  standalone branch the parent was started on before it got sub-issues. Stop and ask which it is (unattended:
+  `STATUS: needs-human`); never branch from it on a guess.
+- Neither → **tracking parent** (an umbrella listing work that ships to the default branch one issue at a time): the
+  sub-issue is a standalone issue, and everything in this skill that says "sub-issue" or "epic" doesn't apply to it.
 
 Project-specific commands come from the `docs/review.md` front matter (`verify`, `generate`, `run_app`); a key that
 is missing means the project has no such step.
